@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOID AI - Yapay Zeka ile E-Ticaret Siteni Dakikalar İçinde Kur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- Temel ve Renk Ayarları --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A0A0A;
+            color: #E5E7EB;
+            overflow-x: hidden;
+        }
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        .hero-gradient-text {
+            background: -webkit-linear-gradient(45deg, #ffffff, #b0b0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* --- Kahraman Aurora Efekti --- */
+        .hero-aurora {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: translate(-50%, -50%);
+            filter: blur(100px);
+            z-index: -1;
+            animation: pulse-aurora 10s infinite alternate;
+        }
+        @keyframes pulse-aurora {
+            from { transform: translate(-50%, -50%) scale(0.8); opacity: 0.7; }
+            to { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+
+        /* --- Buton Stilleri --- */
+        .btn-primary {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #d1d5db;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 7px 25px rgba(255, 255, 255, 0.15);
+        }
+        .btn-primary:disabled {
+            background-color: #4b5563;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .btn-secondary {
+            color: #ffffff;
+            border: 1px solid #4b5563;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #1f2937;
+            border-color: #9ca3af;
+            transform: translateY(-3px);
+        }
+        
+        /* --- GÜNCELLENMİŞ Kart ve Seçenek Stilleri --- */
+        .card-base {
+            background-color: rgba(23, 23, 27, 0.75); /* YENİ: Temaya uygun yarı saydam koyu gri */
+            backdrop-filter: blur(12px);
+            border: 1px solid #2d303b; /* YENİ: Daha koyu sınır */
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .card-base:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: #a7a7a7; /* YENİ: Nötr gri hover sınırı */
+            box-shadow: 0 15px 45px rgba(167, 167, 167, 0.1); /* YENİ: Daha uyumlu gölge */
+        }
+        .category-option.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        .feature-icon {
+            transition: transform 0.3s ease;
+        }
+        .card-base:hover .feature-icon {
+            transform: scale(1.2) rotate(-10deg);
+        }
+
+        /* --- Modal Stilleri --- */
+        #signup-modal { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        #signup-modal.active { display: flex; opacity: 1; }
+        .modal-content { animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* --- Sihirbaz Adım Stilleri --- */
+        .wizard-step { display: none; }
+        .wizard-step.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        .timeline { position: relative; padding-left: 40px; }
+        .timeline-item { position: relative; padding-bottom: 2rem; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item::before { content: ''; position: absolute; left: -31px; top: 4px; width: 2px; height: 100%; background-color: #374151; }
+        .timeline-icon { position: absolute; left: -40px; top: 0; width: 20px; height: 20px; border-radius: 50%; background-color: #374151; border: 3px solid #000000; transition: all 0.3s ease; }
+        .timeline-item.active .timeline-icon { background-color: #ffffff; transform: scale(1.2); box-shadow: 0 0 10px #fff; }
+        .timeline-item.completed .timeline-icon { background-color: #9ca3af; }
+        
+        /* --- Form Hata Stilleri --- */
+        .input-error { border-color: #ef4444 !important; }
+        .error-message { color: #f87171; font-size: 0.875rem; margin-top: 0.5rem; }
+
+        /* --- Animasyonlar --- */
+        .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .animate-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        #progress-bar { box-shadow: 0 0 10px #fff, 0 0 20px #fff; }
+        
+        /* --- SSS Akordiyon Stilleri --- */
+        .faq-item { border-bottom: 1px solid #2d303b; }
+        .faq-question { cursor: pointer; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
+        .faq-item.active .faq-answer { max-height: 200px; }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+        .faq-icon { transition: transform 0.3s ease; }
+
+    </style>
+</head>
+<body class="text-gray-200">
+    
+    <div id="particles-js"></div>
+
+    <div id="main-content" class="relative z-10">
+        <header class="container mx-auto px-6 py-4 flex justify-between items-center animate-on-scroll">
+            <div class="text-2xl font-bold text-white">STOID AI</div>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#features" class="hover:text-white">Özellikler</a>
+                <a href="#testimonials" class="hover:text-white">Yorumlar</a>
+                <a href="#faq" class="hover:text-white">SSS</a>
+                <button class="btn-secondary px-4 py-2 rounded-lg open-modal">Giriş Yap</button>
+                <button class="btn-primary px-4 py-2 rounded-lg open-modal">Ücretsiz Başla</button>
+            </nav>
+            <button class="md:hidden text-white open-modal"><i class="fas fa-bars text-2xl"></i></button>
+        </header>
+
+        <main class="container mx-auto px-6">
+            <section class="text-center pt-20 pb-10 relative">
+                <div class="hero-aurora"></div>
+                <h1 class="text-5xl md:text-7xl font-extrabold hero-gradient-text mb-6 animate-on-scroll" style="transition-delay: 100ms;">Yapay Zeka ile Siteniz<br>Dakikalar İçinde Hazır</h1>
+                <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-8 animate-on-scroll" style="transition-delay: 200ms;">Fikrini hayata geçir. Sadece iş modelini ve kategorini seç, STOID AI'ın akıllı motoruna bırak. Ürünler, metinler ve profesyonel tasarımla donatılmış mağaza paketini anında indir.</p>
+                <div class="flex justify-center gap-4 animate-on-scroll" style="transition-delay: 300ms;">
+                    <button class="btn-primary px-8 py-4 rounded-lg text-lg open-modal">Ücretsiz Mağazamı Oluştur <i class="fas fa-arrow-right ml-2"></i></button>
+                    <button class="btn-secondary px-8 py-4 rounded-lg text-lg"><i class="fas fa-play-circle mr-2"></i> Demo Videoyu İzle</button>
+                </div>
+            </section>
+
+            <section id="stats" class="py-20">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-5xl mx-auto text-center">
+                    <div class="animate-on-scroll">
+                        <p class="text-5xl font-bold hero-gradient-text mb-2 counter" data-target="7500">0+</p>
+                        <p class="text-gray-400">Mutlu Girişimci</p>
+                    </div>
+                    <div class="animate-on-scroll" style="transition-delay: 100ms;">
+                        <p class="text-5xl font-bold hero-gradient-text mb-2 counter" data-target="20000">0+</p>
+                        <p class="text-gray-400">Oluşturulan Mağaza</p>
+                    </div>
+                    <div class="animate-on-scroll" style="transition-delay: 200ms;">
+                         <p class="text-5xl font-bold hero-gradient-text mb-2 counter" data-target="250000">0+</p>
+                        <p class="text-gray-400">Yapay Zeka Üretimi İçerik</p>
+                    </div>
+                    <div class="animate-on-scroll" style="transition-delay: 300ms;">
+                        <p class="text-5xl font-bold hero-gradient-text mb-2 counter" data-target="95">0%</p>
+                        <p class="text-gray-400">Memnuniyet Oranı</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="how-it-works" class="py-20">
+                <div class="text-center mb-12 animate-on-scroll"><h2 class="text-4xl font-bold text-white">Nasıl Çalışır?</h2><p class="text-lg text-gray-400 mt-2">Sadece 3 adımda profesyonel web siteniz hazır.</p></div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="card-base p-8 rounded-xl animate-on-scroll"><div class="text-3xl font-bold text-gray-600 mb-4">1</div><h3 class="text-2xl font-semibold text-white mb-2">Kategorini Seç</h3><p class="text-gray-400">Hayalindeki mağazanın temelini at. Sadece ne satmak istediğini belirle.</p></div>
+                    <div class="card-base p-8 rounded-xl animate-on-scroll" style="transition-delay: 150ms;"><div class="text-3xl font-bold text-gray-600 mb-4">2</div><h3 class="text-2xl font-semibold text-white mb-2">Yapay Zeka Oluştursun</h3><p class="text-gray-400">STOID AI, seçtiğin kategoriye özel ürünler, açıklamalar ve profesyonel bir tasarım oluşturur.</p></div>
+                    <div class="card-base p-8 rounded-xl animate-on-scroll" style="transition-delay: 300ms;"><div class="text-3xl font-bold text-gray-600 mb-4">3</div><h3 class="text-2xl font-semibold text-white mb-2">İndir ve Satışa Başla</h3><p class="text-gray-400">Mağaza paketini indir, sitene yükle ve anında satışa başla.</p></div>
+                </div>
+            </section>
+
+            <section id="testimonials" class="py-20">
+                <div class="text-center mb-12 animate-on-scroll"><h2 class="text-4xl font-bold text-white">Kullanıcılarımız Ne Diyor?</h2><p class="text-lg text-gray-400 mt-2">Binlerce mutlu girişimcinin arasına katılın.</p></div>
+                <div class="relative max-w-3xl mx-auto">
+                    <div id="testimonial-container" class="overflow-hidden"><div id="testimonial-slider" class="flex transition-transform duration-500 ease-in-out">
+                        <div class="w-full flex-shrink-0 text-center px-8"><p class="text-xl italic text-gray-300">"Teknik bilgim olmadan, sadece 10 dakikada harika bir site kurdum. STOID AI gerçekten oyun değiştirici bir platform."</p><p class="mt-6 font-bold text-white">Ayşe Yılmaz</p><p class="text-sm text-gray-500">Moda Butiği Sahibi</p></div>
+                        <div class="w-full flex-shrink-0 text-center px-8"><p class="text-xl italic text-gray-300">"Ürün açıklamaları ve site metinleri için saatler harcamama gerek kalmadı. Yapay zeka tüm işi benim için yaptı. İnanılmaz!"</p><p class="mt-6 font-bold text-white">Mehmet Kaya</p><p class="text-sm text-gray-500">Elektronik Mağazası</p></div>
+                        <div class="w-full flex-shrink-0 text-center px-8"><p class="text-xl italic text-gray-300">"Fikrimi hayata geçirmek hiç bu kadar kolay olmamıştı. Ücretsiz olması da cabası. Kesinlikle tavsiye ederim."</p><p class="mt-6 font-bold text-white">Elif Öztürk</p><p class="text-sm text-gray-500">Dropshipping Girişimcisi</p></div>
+                    </div></div>
+                    <button id="prev-testimonial" class="absolute top-1/2 left-0 -translate-y-1/2 text-2xl text-gray-600 hover:text-white transition-colors"><i class="fas fa-chevron-left"></i></button>
+                    <button id="next-testimonial" class="absolute top-1/2 right-0 -translate-y-1/2 text-2xl text-gray-600 hover:text-white transition-colors"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </section>
+
+            <section id="features" class="py-20">
+                <div class="text-center mb-12 animate-on-scroll"><h2 class="text-4xl font-bold text-white">Neden STOID AI?</h2><p class="text-lg text-gray-400 mt-2">Yapay zeka destekli platformumuz ile e-ticaret hayallerinizi gerçekleştirin.</p></div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card-base p-6 rounded-xl animate-on-scroll"><i class="fas fa-bolt text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">Hızlı ve Kolay</h3><p class="text-gray-400">Dakikalar içinde profesyonel bir mağaza oluşturun.</p></div>
+                    <div class="card-base p-6 rounded-xl animate-on-scroll" style="transition-delay: 100ms;"><i class="fas fa-robot text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">AI Destekli İçerik</h3><p class="text-gray-400">Özgün ürün açıklamaları ve kategoriye özel içerikler.</p></div>
+                    <div class="card-base p-6 rounded-xl animate-on-scroll" style="transition-delay: 200ms;"><i class="fas fa-check-circle text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">Satışa Hazır</h3><p class="text-gray-400">Anında kullanıma hazır, tam donanımlı mağaza.</p></div>
+                    <div class="card-base p-6 rounded-xl animate-on-scroll" style="transition-delay: 300ms;"><i class="fas fa-drafting-compass text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">Profesyonel Tasarım</h3><p class="text-gray-400">Modern, mobil uyumlu ve SEO optimizasyonlu.</p></div>
+                    <div class="card-base p-6 rounded-xl animate-on-scroll" style="transition-delay: 400ms;"><i class="fas fa-download text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">Kolay Kurulum</h3><p class="text-gray-400">ZIP paket ile tek tıkla indirme ve detaylı rehber.</p></div>
+                    <div class="card-base p-6 rounded-xl animate-on-scroll" style="transition-delay: 500ms;"><i class="fas fa-star text-2xl text-gray-300 mb-4 feature-icon"></i><h3 class="text-xl font-semibold text-white mb-2">Ücretsiz Başlangıç</h3><p class="text-gray-400">İlk mağazanızı ücretsiz oluşturun. Saklı ücret yok.</p></div>
+                </div>
+            </section>
+
+            <section id="faq" class="py-20">
+                <div class="text-center mb-12 animate-on-scroll"><h2 class="text-4xl font-bold text-white">Sıkça Sorulan Sorular</h2><p class="text-lg text-gray-400 mt-2">Aklınızdaki soruların cevapları burada.</p></div>
+                <div class="max-w-3xl mx-auto card-base rounded-xl p-4 animate-on-scroll">
+                    <div class="faq-item py-4"><div class="faq-question flex justify-between items-center"><h3 class="text-lg font-semibold text-white">STOID AI'ı kullanmak gerçekten ücretsiz mi?</h3><i class="fas fa-plus text-gray-400 faq-icon"></i></div><div class="faq-answer pt-2"><p class="text-gray-400">Evet! İlk e-ticaret sitenizi oluşturmak tamamen ücretsizdir. Herhangi bir kredi kartı bilgisi gerekmez. Platformumuzu test etmeniz ve ilk adımı atmanız için harika bir fırsat.</p></div></div>
+                    <div class="faq-item py-4"><div class="faq-question flex justify-between items-center"><h3 class="text-lg font-semibold text-white">Teknik bilgiye ihtiyacım var mı?</h3><i class="fas fa-plus text-gray-400 faq-icon"></i></div><div class="faq-answer pt-2"><p class="text-gray-400">Hayır, hiçbir teknik veya kodlama bilgisine ihtiyacınız yok. Süreç tamamen kullanıcı dostu bir arayüz üzerinden ilerler. Sadece adımları takip etmeniz yeterli.</p></div></div>
+                    <div class="faq-item py-4"><div class="faq-question flex justify-between items-center"><h3 class="text-lg font-semibold text-white">Oluşturulan siteyi nasıl kuracağım?</h3><i class="fas fa-plus text-gray-400 faq-icon"></i></div><div class="faq-answer pt-2"><p class="text-gray-400">Siteniz hazır olduğunda, tüm dosyaları içeren bir ZIP paketi indirirsiniz. Bu paketin içinde, sitenizi kendi hostinginize nasıl yükleyeceğinizi adım adım anlatan basit bir kurulum rehberi de bulunur.</p></div></div>
+                    <div class="faq-item py-4"><div class="faq-question flex justify-between items-center"><h3 class="text-lg font-semibold text-white">Sitenin sahibi kim oluyor?</h3><i class="fas fa-plus text-gray-400 faq-icon"></i></div><div class="faq-answer pt-2"><p class="text-gray-400">Sitenin ve tüm içeriğinin %100 sahibi sizsiniz. Dosyaları indirdikten sonra tam kontrole sahip olursunuz ve istediğiniz gibi düzenleyebilirsiniz.</p></div></div>
+                </div>
+            </section>
+
+            <section class="text-center py-20">
+                <h2 class="text-4xl font-bold text-white mb-4 animate-on-scroll">E-ticaret Yolculuğun Bugün Başlasın</h2>
+                <p class="text-lg text-gray-400 mb-8 animate-on-scroll" style="transition-delay: 100ms;">Binlerce girişimci STOID AI ile hayallerini gerçekleştirdi. Sıra sende!</p>
+                <button class="btn-primary px-8 py-4 rounded-lg text-lg open-modal animate-on-scroll" style="transition-delay: 200ms;">Yapay Zeka İle Başla <i class="fas fa-arrow-right ml-2"></i></button>
+            </section>
+        </main>
+
+        <footer class="border-t border-gray-800 bg-black/30">
+            <div class="container mx-auto px-6 py-8 grid md:grid-cols-4 gap-8">
+                <div><h3 class="text-xl font-bold text-white">STOID AI</h3><p class="text-gray-400 mt-2">Yapay zeka destekli site oluşturma platformu.</p></div>
+                <div><h4 class="font-semibold text-white">Platform</h4><nav class="mt-4 space-y-2"><a href="#how-it-works" class="block text-gray-400 hover:text-white">Nasıl Çalışır?</a><a href="#features" class="block text-gray-400 hover:text-white">Özellikler</a></nav></div>
+                <div><h4 class="font-semibold text-white">Destek</h4><nav class="mt-4 space-y-2"><a href="#" class="block text-gray-400 hover:text-white">Yardım Merkezi</a><a href="#" class="block text-gray-400 hover:text-white">İletişim</a></nav></div>
+                <div><h4 class="font-semibold text-white">Yasal</h4><nav class="mt-4 space-y-2"><a href="#" class="block text-gray-400 hover:text-white">Gizlilik Politikası</a><a href="#" class="block text-gray-400 hover:text-white">Hizmet Şartları</a></nav></div>
+            </div>
+            <div class="text-center py-4 border-t border-gray-800"><p class="text-gray-500">&copy; 2024 STOID AI. Tüm hakları saklıdır.</p></div>
+        </footer>
+    </div>
+
+    <!-- Kayıt Modalı -->
+    <div id="signup-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+        <div class="modal-content bg-neutral-900 border border-neutral-800 rounded-2xl w-full max-w-4xl h-full max-h-[90vh] flex overflow-hidden">
+            <div class="w-1/3 bg-black p-8 border-r border-neutral-800 hidden md:block">
+                <h2 class="text-2xl font-bold text-white mb-8">Mağaza Kurulumu</h2>
+                <div id="timeline-container" class="timeline"></div>
+            </div>
+            <div class="w-full md:w-2/3 p-8 overflow-y-auto relative">
+                <button id="close-modal" aria-label="Close" class="absolute top-6 right-6 text-gray-500 hover:text-white text-3xl">&times;</button>
+                <div id="mobile-step-indicator" class="md:hidden text-center text-sm text-gray-400 mb-4"></div>
+                <div id="wizard-content">
+                    <div class="wizard-step" data-step="1">
+                         <h3 class="text-2xl font-semibold text-white mb-2">Mağaza Kategorisi Seçin</h3><p class="text-gray-400 mb-6">Yapay zekanın sitenizi doğru şekilde yapılandırması için bir kategori seçin.</p>
+                         <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                             <div data-category="Moda & Giyim" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Moda & Giyim</div><div data-category="Elektronik" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Elektronik</div><div data-category="Ev & Yaşam" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Ev & Yaşam</div><div data-category="Kozmetik" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Kozmetik</div><div data-category="Spor & Outdoor" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Spor & Outdoor</div><div data-category="Evcil Hayvan" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Evcil Hayvan</div><div data-category="Kitap & Hobi" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Kitap & Hobi</div><div data-category="Other" class="card-base category-option p-4 rounded-lg text-center cursor-pointer">Diğer</div>
+                         </div>
+                         <div id="other-category-wrapper" class="mt-4 hidden"><label for="otherCategory" class="block text-sm font-medium text-gray-300 mb-1">Lütfen Kategorinizi Belirtin</label><input type="text" id="otherCategory" class="w-full p-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white focus:outline-none focus:ring-2 focus:ring-white" placeholder="Örn: Organik Gıda"></div><div id="category-error" class="error-message hidden">Lütfen bir kategori seçin.</div>
+                    </div>
+                    <div class="wizard-step" data-step="2">
+                        <h3 class="text-2xl font-semibold text-white mb-6">Temel Bilgileri Girin</h3><div class="space-y-4"><div><label for="siteName" class="block text-sm font-medium text-gray-300 mb-1">Site Başlığı</label><input type="text" id="siteName" class="w-full p-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white focus:outline-none focus:ring-2 focus:ring-white" placeholder="Örn: STOID Mağazam"><div id="siteName-error" class="error-message hidden">Site başlığı boş bırakılamaz.</div></div><div><label for="email" class="block text-sm font-medium text-gray-300 mb-1">İletişim E-postası</label><input type="email" id="email" class="w-full p-3 rounded-lg bg-neutral-800 border border-neutral-700 text-white focus:outline-none focus:ring-2 focus:ring-white" placeholder="iletisim@projem.com"><div id="email-error" class="error-message hidden">Lütfen geçerli bir e-posta adresi girin.</div></div></div>
+                    </div>
+                    <div class="wizard-step" data-step="3">
+                        <h3 class="text-2xl font-semibold text-white mb-6">Planınızı Seçin</h3><p class="text-gray-400 mb-6">İlk siteniz tamamen ücretsiz!</p><div class="border-2 border-neutral-700 p-6 rounded-lg bg-neutral-800/30"><h4 class="text-xl font-bold text-gray-300">Ücretsiz Başlangıç Planı</h4><p class="text-gray-400">Tüm temel özellikler dahildir.</p></div>
+                    </div>
+                    <div class="wizard-step" data-step="4">
+                        <div class="text-center flex flex-col items-center justify-center h-full"><h2 class="text-2xl font-semibold text-white mb-4">Harika! STOID AI Sitenizi Hazırlıyor...</h2><div id="progress-container" class="w-full bg-neutral-700 rounded-full h-4 my-6"><div id="progress-bar" class="bg-white h-4 rounded-full transition-all duration-300" style="width: 0%"></div></div><p id="progress-text" class="text-sm text-gray-300">Başlatılıyor...</p></div>
+                    </div>
+                    <div class="wizard-step" data-step="5">
+                        <div class="text-center flex flex-col items-center justify-center h-full"><i class="fas fa-check-circle text-6xl text-white mb-4"></i><h3 class="text-2xl font-semibold text-white">Tebrikler! Siteniz Hazır.</h3><p class="text-gray-400 my-6">Aşağıdaki butona tıklayarak sitenizin dosyalarına erişebilirsiniz.</p><button id="download-btn" class="btn-primary px-8 py-4 rounded-lg text-lg"><i class="fas fa-folder-open mr-2"></i> Dosyalara Git</button></div>
+                    </div>
+                </div>
+                <div id="wizard-nav" class="mt-8 flex justify-end">
+                    <button id="wizard-prev-btn" class="btn-secondary px-6 py-2 rounded-lg mr-4 hidden">Geri</button>
+                    <button id="wizard-next-btn" class="btn-primary px-6 py-2 rounded-lg">İleri</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Parçacık Arka Planı ---
+    particlesJS("particles-js", {"particles":{"number":{"value":60,"density":{"enable":true,"value_area":800}},"color":{"value":"#4A4A4A"},"shape":{"type":"circle"},"opacity":{"value":0.5,"random":true},"size":{"value":2,"random":true},"line_linked":{"enable":true,"distance":150,"color":"#5A5A5A","opacity":0.4,"width":1},"move":{"enable":true,"speed":1,"direction":"none","out_mode":"out"}},"interactivity":{"detect_on":"canvas","events":{"onhover":{"enable":true,"mode":"grab"},"resize":true},"modes":{"grab":{"distance":140,"line_linked":{"opacity":1}}}},"retina_detect":true});
+
+    // --- Kaydırma Animasyonları ---
+    const scrollElements = document.querySelectorAll(".animate-on-scroll");
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add("is-visible");
+        });
+    }, { threshold: 0.1 });
+    scrollElements.forEach(el => observer.observe(el));
+
+    // --- Sayaç Animasyonu ---
+    const counters = document.querySelectorAll('.counter');
+    const statsSection = document.getElementById('stats');
+
+    const startCounter = (counter) => {
+        const target = +counter.getAttribute('data-target');
+        const duration = 2000; // 2 saniye
+        const stepTime = 16; // ~60fps
+        const totalSteps = duration / stepTime;
+        const increment = target / totalSteps;
+
+        let current = 0;
+        const updateCounter = () => {
+            current += increment;
+            if (current < target) {
+                if (target === 95) {
+                    counter.innerText = Math.ceil(current) + '%';
+                } else {
+                    counter.innerText = Math.ceil(current).toLocaleString('tr-TR') + '+';
+                }
+                requestAnimationFrame(updateCounter);
+            } else {
+                 if (target === 95) {
+                    counter.innerText = target + '%';
+                } else {
+                    counter.innerText = target.toLocaleString('tr-TR') + '+';
+                }
+            }
+        };
+        requestAnimationFrame(updateCounter);
+    };
+
+    const counterObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                counters.forEach(counter => {
+                    startCounter(counter);
+                });
+                observer.unobserve(entry.target); // Animasyon bir kez çalışsın
+            }
+        });
+    }, { threshold: 0.5 });
+
+    if (statsSection) {
+        counterObserver.observe(statsSection);
+    }
+
+    // --- Müşteri Yorumları Slider ---
+    const slider = document.getElementById('testimonial-slider');
+    const prevBtn = document.getElementById('prev-testimonial');
+    const nextBtn = document.getElementById('next-testimonial');
+    let testimonialIndex = 0;
+    const totalTestimonials = slider ? slider.children.length : 0;
+    function updateTestimonialSlider() { if (slider) slider.style.transform = `translateX(-${testimonialIndex * 100}%)`; }
+    if(nextBtn) nextBtn.addEventListener('click', () => { testimonialIndex = (testimonialIndex + 1) % totalTestimonials; updateTestimonialSlider(); });
+    if(prevBtn) prevBtn.addEventListener('click', () => { testimonialIndex = (testimonialIndex - 1 + totalTestimonials) % totalTestimonials; updateTestimonialSlider(); });
+
+    // --- SSS Akordiyon ---
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        question.addEventListener('click', () => {
+            const isActive = item.classList.contains('active');
+            faqItems.forEach(i => i.classList.remove('active'));
+            if (!isActive) item.classList.add('active');
+        });
+    });
+
+    // --- DOM Elementleri ve Sihirbaz Mantığı ---
+    const modal = document.getElementById('signup-modal'), openModalButtons = document.querySelectorAll('.open-modal'), closeModalButton = document.getElementById('close-modal'), wizardSteps=document.querySelectorAll('.wizard-step'),timelineContainer=document.getElementById('timeline-container'),mobileStepIndicator=document.getElementById('mobile-step-indicator'),wizardNav=document.getElementById('wizard-nav'),wizardPrevBtn=document.getElementById('wizard-prev-btn'),wizardNextBtn=document.getElementById('wizard-next-btn'),categoryGrid=document.getElementById('category-grid'),otherCategoryWrapper=document.getElementById('other-category-wrapper'),otherCategoryInput=document.getElementById('otherCategory'),downloadBtn=document.getElementById('download-btn');
+    let currentStep = 1;
+    const totalSteps = wizardSteps.length, userData = { category: null, siteName: '', email: '' }, stepNames = ["Kategori Seçimi", "Temel Bilgiler", "Plan Seçimi", "Site Oluşturma", "Erişim"];
+    const openModal = () => { modal.classList.add('active'); document.addEventListener('keydown', handleEscKey); }, closeModal = () => { modal.classList.remove('active'); document.removeEventListener('keydown', handleEscKey); }, handleEscKey = (e) => { if (e.key === 'Escape') closeModal(); };
+    openModalButtons.forEach(btn => btn.addEventListener('click', openModal));
+    closeModalButton.addEventListener('click', closeModal);
+    const showError = (id, msg) => { const errEl = document.getElementById(id + '-error'); const inputEl = document.getElementById(id); if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); } if (inputEl) inputEl.classList.add('input-error'); }, hideError = (id) => { const errEl = document.getElementById(id + '-error'); const inputEl = document.getElementById(id); if (errEl) errEl.classList.add('hidden'); if (inputEl) inputEl.classList.remove('input-error'); };
+    function updateWizard() {
+        if (timelineContainer) { timelineContainer.innerHTML = stepNames.map((name, index) => { const stepIndex = index + 1; let statusClass = ''; if (stepIndex < currentStep) statusClass = 'completed'; if (stepIndex === currentStep) statusClass = 'active'; return `<div class="timeline-item ${statusClass}"><div class="timeline-icon"></div><h4 class="font-semibold text-white">${name}</h4></div>`; }).join(''); }
+        if (mobileStepIndicator) { mobileStepIndicator.textContent = `Adım ${currentStep}/${totalSteps}: ${stepNames[currentStep - 1]}`; mobileStepIndicator.style.display = currentStep < totalSteps - 1 ? 'block' : 'none'; }
+        wizardSteps.forEach(step => step.classList.toggle('active', parseInt(step.dataset.step) === currentStep));
+        wizardNav.classList.toggle('hidden', currentStep >= totalSteps - 1);
+        wizardPrevBtn.classList.toggle('hidden', currentStep === 1);
+        wizardNextBtn.textContent = (currentStep === totalSteps - 2) ? 'Siteyi Oluştur' : 'İleri';
+        wizardNextBtn.disabled = (currentStep === 1 && !userData.category);
+    }
+    function validateStep(step) {
+        let isValid = true;
+        if (step === 1) { const selected = document.querySelector('.category-option.selected'); if (!selected) { showError('category', 'Lütfen bir kategori seçin.'); isValid = false; } else { const category = selected.dataset.category; if (category === 'Other' && !otherCategoryInput.value.trim()) { showError('category', 'Lütfen özel kategorinizi belirtin.'); isValid = false; } else { hideError('category'); userData.category = category === 'Other' ? otherCategoryInput.value.trim() : category; } } }
+        if (step === 2) { const siteName = document.getElementById('siteName'), email = document.getElementById('email'); hideError('siteName'); hideError('email'); if (!siteName.value.trim()) { showError('siteName', 'Site başlığı boş bırakılamaz.'); isValid = false; } if (!/^\S+@\S+\.\S+$/.test(email.value)) { showError('email', 'Lütfen geçerli bir e-posta adresi girin.'); isValid = false; } if (isValid) { userData.siteName = siteName.value.trim(); userData.email = email.value.trim(); } }
+        return isValid;
+    }
+    function handleNextStep() { if (!validateStep(currentStep)) return; if (currentStep < totalSteps) { currentStep++; updateWizard(); if (currentStep === totalSteps - 1) generateSite(); } }
+    function handlePrevStep() { if (currentStep > 1) { currentStep--; updateWizard(); } }
+    const generateSite = () => {
+        const progressBar = document.getElementById('progress-bar'), progressText = document.getElementById('progress-text');
+        const messages = ["Yapay zeka motoru başlatılıyor...", "Tasarım şablonu seçiliyor...", "Ürünler ve içerikler oluşturuluyor...", "SEO ayarları yapılıyor...", "Son dokunuşlar tamamlanıyor..."];
+        let width = 0, msgIndex = 0;
+        const interval = setInterval(() => {
+            width += 1; progressBar.style.width = width + '%';
+            if (width % 20 === 0 && msgIndex < messages.length) { progressText.textContent = messages[msgIndex]; msgIndex++; }
+            if (width >= 100) { clearInterval(interval); progressText.textContent = 'Oluşturma tamamlandı!'; setTimeout(() => { currentStep++; updateWizard(); }, 800); }
+        }, 30);
+    };
+    const redirectToDrive = () => window.open('https://drive.google.com/drive/folders/19g_Rc4KaadWQrMmGWnVAyDJBZqNDwt5U?usp=sharing', '_blank');
+    wizardNextBtn.addEventListener('click', handleNextStep);
+    wizardPrevBtn.addEventListener('click', handlePrevStep);
+    downloadBtn.addEventListener('click', redirectToDrive);
+    categoryGrid.addEventListener('click', (e) => {
+        const target = e.target.closest('.category-option');
+        if (target) {
+            categoryGrid.querySelectorAll('.category-option').forEach(opt => opt.classList.remove('selected'));
+            target.classList.add('selected');
+            otherCategoryWrapper.classList.toggle('hidden', target.dataset.category !== 'Other');
+            if(target.dataset.category === 'Other') otherCategoryInput.focus();
+            wizardNextBtn.disabled = false;
+            hideError('category');
+        }
+    });
+    updateWizard();
+});
+</script>
+</body>
+</html>

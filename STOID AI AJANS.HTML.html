@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOID. - Yapay Zeka Ajansı</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        /* Custom styles for the page */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #E5E5E5;
+        }
+        .hero-bg {
+            background-color: #000;
+            background-image: 
+                radial-gradient(ellipse 80% 50% at 50% -20%,rgba(120,119,198,0.15), transparent);
+        }
+
+        /* Interactive Card Style */
+        .interactive-card {
+            border: 1px solid #222;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background: #0A0A0A;
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+        .interactive-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .interactive-card:hover:before {
+            opacity: 1;
+        }
+        .interactive-card:hover {
+            border-color: #888;
+            transform: translateY(-10px) scale(1.03) perspective(1000px) rotateX(2deg) rotateY(-2deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-button {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+        
+        .animated-gradient {
+            background-size: 200% 200%;
+            animation: gradient-animation 5s ease infinite;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Enhanced Scroll Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .reveal {
+            opacity: 0;
+        }
+        .reveal.visible {
+            animation: fadeInUp 1s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+        /* Staggered animation delays */
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        
+        /* New Service Nav Style */
+        .service-nav-item {
+            transition: all 0.3s ease;
+        }
+        .service-nav-item.active {
+            color: white;
+            background-color: #27272a;
+            transform: translateX(10px);
+        }
+        
+        /* New Service Item Style */
+        .service-item {
+            border-bottom: 1px solid #222;
+            transition: background-color 0.3s ease;
+            position: relative;
+        }
+        .service-item:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* FAQ Styles */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full bg-black/60 backdrop-blur-xl z-50 border-b border-zinc-900">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-black tracking-tighter transition-transform duration-300 hover:scale-105">STOID.</a>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#hizmetler" class="text-zinc-400 hover:text-white transition-transform duration-300 hover:scale-105">Hizmetler</a>
+                <a href="#nasil-calisir" class="text-zinc-400 hover:text-white transition-transform duration-300 hover:scale-105">Süreç</a>
+                <a href="#fiyatlandirma" class="text-zinc-400 hover:text-white transition-transform duration-300 hover:scale-105">Teklif Al</a>
+            </nav>
+            <a href="https://www.instagram.com/stoid.co/" target="_blank" class="hidden md:block bg-white text-black font-bold px-5 py-2 rounded-lg cta-button">
+                Bize Ulaşın
+            </a>
+            <button id="mobile-menu-button" class="md:hidden text-white">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 bg-black/90">
+             <a href="#hizmetler" class="block py-2 text-zinc-300 hover:text-white">Hizmetler</a>
+             <a href="#nasil-calisir" class="block py-2 text-zinc-300 hover:text-white">Süreç</a>
+             <a href="#fiyatlandirma" class="block py-2 text-zinc-300 hover:text-white">Teklif Al</a>
+             <a href="https://www.instagram.com/stoid.co/" target="_blank" class="block mt-4 bg-white text-black font-bold px-5 py-3 rounded-lg text-center cta-button">
+                Bize Ulaşın
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-bg pt-40 pb-24 md:pt-56 md:pb-40">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-black leading-tight mb-6 reveal">
+                    Müşteri Etkileşiminde <br class="hidden md:block"> <span class="animated-gradient text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 to-zinc-500">Devrim Yaratın</span>
+                </h1>
+                <p class="max-w-3xl mx-auto text-lg md:text-xl text-zinc-400 mb-12 reveal delay-100">
+                    7/24 çalışan akıllı otomasyonlarla operasyonel maliyetlerinizi düşürün, satışlarınızı artırın ve markanıza kesintisiz bir büyüme sağlayın.
+                </p>
+                <div class="flex justify-center items-center reveal delay-200">
+                    <a href="#hizmetler" class="bg-white text-black font-bold px-8 py-4 rounded-lg cta-button text-lg">
+                        Stratejinizi Oluşturalım
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Stats Section -->
+        <section class="py-16 bg-black">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div class="reveal">
+                        <p class="stat-number text-4xl font-bold text-white" data-goal="98">%0</p>
+                        <p class="text-zinc-500">Müşteri Memnuniyeti</p>
+                    </div>
+                    <div class="reveal delay-100">
+                        <p class="stat-number text-4xl font-bold text-white" data-goal="40">+%0</p>
+                        <p class="text-zinc-500">Verimlilik Artışı</p>
+                    </div>
+                    <div class="reveal delay-200">
+                        <p class="text-4xl font-bold text-white">7/24</p>
+                        <p class="text-zinc-500">Aktif Otomasyon</p>
+                    </div>
+                    <div class="reveal delay-300">
+                        <p class="stat-number text-4xl font-bold text-white" data-goal="50">-%0</p>
+                        <p class="text-zinc-500">Operasyonel Maliyet</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="hizmetler" class="py-24 bg-black/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-20 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">Otomasyonun Gücünü Keşfedin</h2>
+                    <p class="text-zinc-400 mt-4 text-lg">Markanızın potansiyelini ortaya çıkaran çözümler.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="md:col-span-1">
+                        <div class="sticky top-24 space-y-2">
+                            <a href="#telefon-ai" class="service-nav-item flex items-center gap-4 p-4 rounded-lg text-zinc-400 font-bold">
+                                <i data-lucide="phone"></i> Telefon AI
+                            </a>
+                            <a href="#whatsapp-ai" class="service-nav-item flex items-center gap-4 p-4 rounded-lg text-zinc-400 font-bold">
+                                <i data-lucide="message-circle"></i> WhatsApp AI
+                            </a>
+                            <a href="#instagram-ai" class="service-nav-item flex items-center gap-4 p-4 rounded-lg text-zinc-400 font-bold">
+                                <i data-lucide="instagram"></i> Instagram AI
+                            </a>
+                            <a href="#icerik-ai" class="service-nav-item flex items-center gap-4 p-4 rounded-lg text-zinc-400 font-bold">
+                                <i data-lucide="sparkles"></i> İçerik Otomasyonu
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 space-y-24">
+                        <div id="telefon-ai" class="service-detail-card space-y-8 reveal">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="phone" class="w-10 h-10 text-white"></i>
+                                <h3 class="text-3xl font-bold">Telefon AI</h3>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-red-400 mb-2">Problem:</h4>
+                                <p class="text-zinc-400">Birçok işletme, günün her saati müşteri aramalarına cevap veremiyor. Yoğunluk, mesai saatleri dışında gelen aramalar veya eksik bilgi, müşteri kaybına yol açıyor.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-green-400 mb-2">Çözüm:</h4>
+                                <p class="text-zinc-400">Telefon AI, 7/24 aktif çalışan yapay zekâ destekli sesli asistan ile müşterilerinizi karşılar, randevu oluşturur ve bilgi verir.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-blue-400 mb-4">Faydalar:</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3 reveal"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Hiçbir müşteri araması cevapsız kalmaz.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-100"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Çalışma saatleri dışında bile işletmeniz aktif olur.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-200"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Randevu ve bilgi akışı otomatikleşir, çalışan yükü azalır.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="whatsapp-ai" class="service-detail-card space-y-8 reveal">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="message-circle" class="w-10 h-10 text-white"></i>
+                                <h3 class="text-3xl font-bold">WhatsApp AI</h3>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-red-400 mb-2">Problem:</h4>
+                                <p class="text-zinc-400">Müşteriler, WhatsApp üzerinden hızlı cevap almak ister. Cevapların gecikmesi sipariş kaybına ve müşteri memnuniyetsizliğine yol açar.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-green-400 mb-2">Çözüm:</h4>
+                                <p class="text-zinc-400">WhatsApp AI, tüm soruları anında yanıtlar, sipariş alır, destek verir ve müşterilerinize kişiselleştirilmiş bir deneyim sunar.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-blue-400 mb-4">Faydalar:</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3 reveal"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>7/24 anında müşteri desteği sağlar.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-100"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Sipariş ve randevu süreçlerini hızlandırır.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-200"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>İnsan hatalarını en aza indirerek verimliliği artırır.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="instagram-ai" class="service-detail-card space-y-8 reveal">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="instagram" class="w-10 h-10 text-white"></i>
+                                <h3 class="text-3xl font-bold">Instagram AI</h3>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-red-400 mb-2">Problem:</h4>
+                                <p class="text-zinc-400">Markalar, DM ve yorum yoğunluğunu yönetmekte zorlanır. Yanıt verilemeyen mesajlar, kaybedilen satış fırsatlarına dönüşür.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-green-400 mb-2">Çözüm:</h4>
+                                <p class="text-zinc-400">Instagram AI, DM’leri ve yorumları otomatik yönetir. Etkileşiminizi artırır ve hiçbir fırsatı kaçırmazsınız.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-blue-400 mb-4">Faydalar:</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3 reveal"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Müşterilere ve potansiyel müşterilere anında dönüş yapılır.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-100"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>"Fiyat nedir?" gibi sık sorulan sorular otomatik yanıtlanır, satış fırsatları kaçmaz.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-200"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Marka imajı profesyonelleşir ve takipçilerle daha güçlü bağ kurulur.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="icerik-ai" class="service-detail-card space-y-8 reveal">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="sparkles" class="w-10 h-10 text-white"></i>
+                                <h3 class="text-3xl font-bold">İçerik Otomasyonu</h3>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-red-400 mb-2">Problem:</h4>
+                                <p class="text-zinc-400">Markaların düzenli içerik üretmesi zaman ve maliyet gerektirir. Sosyal medya ve blog içeriklerinde süreklilik sağlamak zordur.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-green-400 mb-2">Çözüm:</h4>
+                                <p class="text-zinc-400">İçerik Otomasyonu, markanıza özel yaratıcı ve SEO uyumlu içerikleri dakikalar içinde üretir.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-blue-400 mb-4">Faydalar:</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3 reveal"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Yüksek zaman ve maliyet tasarrufu sağlar.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-100"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>Sürekli içerik akışı ile markanız dijitalde her zaman aktif kalır.</span></li>
+                                    <li class="flex items-start gap-3 reveal delay-200"><i data-lucide="check-circle-2" class="w-5 h-5 text-blue-400 mt-1 flex-shrink-0"></i><span>SEO uyumlu yazılarla Google’da organik görünürlüğünüz artar.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Why Us Section -->
+        <section class="py-24 bg-black">
+             <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">Gerçek Sonuçlar, Kanıtlanmış Strateji</h2>
+                    <p class="text-zinc-400 mt-4 text-lg">Sadece teknoloji değil, markanızın büyüme ortağıyız.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="interactive-card p-8 rounded-2xl reveal">
+                        <div class="card-content">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-800 mb-4"><i data-lucide="shield-check" class="w-8 h-8 text-white"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Veri Güvenliği</h3>
+                            <p class="text-zinc-400">Tüm müşteri ve işletme verileriniz, en üst düzey güvenlik protokolleri ile korunur.</p>
+                        </div>
+                    </div>
+                    <div class="interactive-card p-8 rounded-2xl reveal delay-100">
+                        <div class="card-content">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-800 mb-4"><i data-lucide="trending-up" class="w-8 h-8 text-white"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Ölçeklenebilir Çözümler</h3>
+                            <p class="text-zinc-400">İşletmeniz büyüdükçe, yapay zeka çözümlerimiz de sizinle birlikte esner ve büyür.</p>
+                        </div>
+                    </div>
+                     <div class="interactive-card p-8 rounded-2xl reveal delay-200">
+                        <div class="card-content">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-zinc-900 border border-zinc-800 mb-4"><i data-lucide="bar-chart-2" class="w-8 h-8 text-white"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Şeffaf Raporlama</h3>
+                            <p class="text-zinc-400">Yatırımınızın geri dönüşünü (ROI) net bir şekilde gösteren, anlaşılır ve detaylı raporlar sunarız.</p>
+                        </div>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section id="musteri-yorumlari" class="py-24 bg-black">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">Markalar Bizimle Büyüyor</h2>
+                    <p class="text-zinc-400 mt-4 text-lg">Müşterilerimizin başarı hikayeleri, en büyük gurur kaynağımız.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="interactive-card p-8 rounded-2xl reveal flex flex-col">
+                        <div class="card-content">
+                            <p class="text-zinc-300 italic flex-grow">"STOID. AI sayesinde müşteri hizmetleri maliyetlerimizi %40 azalttık ve müşteri memnuniyetimiz tavan yaptı. İnanılmaz bir verimlilik artışı!"</p>
+                            <div class="mt-6 flex items-center">
+                                <img class="w-12 h-12 rounded-full bg-zinc-800 object-contain p-2" src="https://placehold.co/64x64/18181b/FFFFFF?text=T" alt="TeknoMarket Logo">
+                                <div class="ml-4">
+                                    <p class="font-bold text-white">Ahmet</p>
+                                    <p class="text-sm text-zinc-400">CEO, TeknoMarket</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="interactive-card p-8 rounded-2xl reveal delay-100 flex flex-col">
+                        <div class="card-content">
+                            <p class="text-zinc-300 italic flex-grow">"Instagram DM'lerimize yetişemiyorduk. STOID. AI'ın otomasyonu sayesinde hiçbir potansiyel müşteriyi kaçırmıyoruz. Satışlarımız %25 arttı."</p>
+                            <div class="mt-6 flex items-center">
+                                <img class="w-12 h-12 rounded-full bg-zinc-800 object-contain p-2" src="https://placehold.co/64x64/18181b/FFFFFF?text=M" alt="ModaTrend Logo">
+                                <div class="ml-4">
+                                    <p class="font-bold text-white">Mehmet</p>
+                                    <p class="text-sm text-zinc-400">Pazarlama Müdürü, ModaTrend</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="interactive-card p-8 rounded-2xl reveal delay-200 flex flex-col">
+                        <div class="card-content">
+                            <p class="text-zinc-300 italic flex-grow">"İçerik üretimi ekibimizin en büyük yüküydü. Artık yapay zeka ile haftalık içerik planımızı saatler içinde oluşturabiliyoruz. Harika bir zaman tasarrufu."</p>
+                            <div class="mt-6 flex items-center">
+                                <img class="w-12 h-12 rounded-full bg-zinc-800 object-contain p-2" src="https://placehold.co/64x64/18181b/FFFFFF?text=G" alt="GurmeLezzetler Logo">
+                                <div class="ml-4">
+                                    <p class="font-bold text-white">Emre</p>
+                                    <p class="text-sm text-zinc-400">Kurucu, GurmeLezzetler</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it Works Section -->
+        <section id="nasil-calisir" class="py-24 bg-black">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">3 Adımda Dönüşüm Süreci</h2>
+                    <p class="text-zinc-400 mt-4 text-lg">Süreci sizin için basit ve şeffaf hale getiriyoruz.</p>
+                </div>
+                <div class="relative">
+                    <div class="hidden md:block absolute top-12 left-0 w-full h-0.5 bg-zinc-800"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+                        <div class="step-card text-center p-8 rounded-2xl reveal">
+                            <div class="card-content">
+                                <div class="relative inline-block mb-6"><div class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center text-2xl font-bold">1</div></div>
+                                <h3 class="text-xl font-bold mb-3">Strateji & Planlama</h3>
+                                <p class="text-zinc-400">İhtiyaçlarınızı analiz ediyor ve markanıza özel yapay zeka yol haritasını oluşturuyoruz.</p>
+                            </div>
+                        </div>
+                        <div class="step-card text-center p-8 rounded-2xl reveal delay-100">
+                             <div class="card-content">
+                                <div class="relative inline-block mb-6"><div class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center text-2xl font-bold">2</div></div>
+                                <h3 class="text-xl font-bold mb-3">Entegrasyon & Aktivasyon</h3>
+                                <p class="text-zinc-400">AI çözümlerini sistemlerinize sorunsuz bir şekilde entegre edip, aktif hale getiriyoruz.</p>
+                            </div>
+                        </div>
+                        <div class="step-card text-center p-8 rounded-2xl reveal delay-200">
+                             <div class="card-content">
+                                <div class="relative inline-block mb-6"><div class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center text-2xl font-bold">3</div></div>
+                                <h3 class="text-xl font-bold mb-3">Optimizasyon & Raporlama</h3>
+                                <p class="text-zinc-400">Performansı sürekli izliyor, optimize ediyor ve size düzenli başarı raporları sunuyoruz.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Technology Partners Section -->
+        <section class="py-16 bg-black/50 reveal">
+            <div class="container mx-auto px-6">
+                <p class="text-center text-zinc-500 text-sm font-semibold uppercase tracking-widest mb-8">GÜVENDİĞİMİZ TEKNOLOJİLER</p>
+                <div class="flex justify-center items-center gap-x-8 md:gap-x-16 grayscale opacity-60 transition-all duration-300">
+                    <p class="text-2xl font-semibold transition-transform duration-300 hover:grayscale-0 hover:opacity-100 hover:scale-105">OpenAI</p>
+                    <p class="text-2xl font-semibold transition-transform duration-300 hover:grayscale-0 hover:opacity-100 hover:scale-105">Google AI</p>
+                    <p class="text-2xl font-semibold transition-transform duration-300 hover:grayscale-0 hover:opacity-100 hover:scale-105">Meta AI</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="fiyatlandirma" class="py-24 bg-black">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">Size Özel Strateji ve Fiyatlandırma</h2>
+                    <p class="text-zinc-400 mt-4 text-lg max-w-2xl mx-auto">Her markanın ihtiyacı farklıdır. Standart paketler yerine, hedeflerinize özel olarak tasarlanmış, esnek ve ölçeklenebilir çözümler sunuyoruz.</p>
+                </div>
+                <div class="max-w-3xl mx-auto">
+                    <div class="interactive-card rounded-2xl reveal p-8 md:p-12 text-center">
+                        <div class="card-content">
+                            <h3 class="text-3xl font-bold mb-4">Projenizi Konuşalım</h3>
+                            <p class="text-zinc-400 mb-8">Markanızın hedeflerini, karşılaştığı zorlukları ve büyüme potansiyelini analiz ederek size en uygun yapay zeka stratejisini birlikte oluşturalım.</p>
+                            <ul class="text-left space-y-4 mb-10 inline-block">
+                                <li class="flex items-center gap-3 reveal"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>Kişiselleştirilmiş Çözüm Tasarımı</span></li>
+                                <li class="flex items-center gap-3 reveal delay-100"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>Esnek ve Şeffaf Fiyatlandırma</span></li>
+                                <li class="flex items-center gap-3 reveal delay-200"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>Detaylı ROI (Yatırım Geri Dönüşü) Analizi</span></li>
+                                <li class="flex items-center gap-3 reveal delay-300"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>Ölçeklenebilir Altyapı ve Büyüme Planı</span></li>
+                                <li class="flex items-center gap-3 reveal delay-400"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>7/24 Öncelikli Teknik Destek</span></li>
+                                <li class="flex items-center gap-3 reveal delay-500"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-400"></i><span>Sürekli Optimizasyon ve Raporlama</span></li>
+                            </ul>
+                            <div>
+                                <a href="https://www.instagram.com/stoid.co/" target="_blank" class="inline-block bg-white text-black font-bold px-10 py-4 rounded-lg cta-button text-lg">
+                                    Teklif Almak İçin Ulaşın
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="py-24 bg-black/50">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold">Sıkça Sorulan Sorular</h2>
+                    <p class="text-zinc-400 mt-4 text-lg">Aklınızdaki soruların cevapları burada.</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="faq-item reveal">
+                        <button class="faq-question w-full flex justify-between items-center text-left text-xl font-semibold p-6">
+                            <span>Entegrasyon süreci ne kadar sürer?</span>
+                            <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer px-6">
+                            <p class="py-4 text-zinc-400">Seçtiğiniz hizmete ve mevcut sistemlerinizin karmaşıklığına bağlı olarak kurulum genellikle 3 ila 7 iş günü arasında tamamlanır. Size özel bir zaman çizelgesi sunacağız.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item reveal delay-100">
+                        <button class="faq-question w-full flex justify-between items-center text-left text-xl font-semibold p-6">
+                            <span>Yatırımın geri dönüşünü (ROI) ne zaman görmeye başlarız?</span>
+                            <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer px-6">
+                            <p class="py-4 text-zinc-400">Sonuçlar sektöre ve uygulanan stratejiye göre değişmekle birlikte, birçok müşterimiz ilk 1-2 ay içerisinde operasyonel verimlilikte ve müşteri etkileşiminde gözle görülür artışlar raporlamaktadır.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item reveal delay-200">
+                        <button class="faq-question w-full flex justify-between items-center text-left text-xl font-semibold p-6">
+                            <span>Verilerimizin güvenliği nasıl sağlanıyor?</span>
+                            <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer px-6">
+                            <p class="py-4 text-zinc-400">Veri güvenliği en büyük önceliğimizdir. Tüm verileriniz, endüstri standardı şifreleme protokolleri ile korunur ve kesinlikle üçüncü partilerle paylaşılmaz.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section id="iletisim" class="py-24 bg-black">
+            <div class="container mx-auto px-6 text-center reveal">
+                 <h2 class="text-4xl md:text-5xl font-bold">Büyümeye Hazır mısınız?</h2>
+                 <p class="text-zinc-400 mt-4 text-lg max-w-2xl mx-auto">Markanızın potansiyelini ortaya çıkarmak için ilk adımı atın. Projenizi konuşmak ve size özel bir strateji oluşturmak için bize ulaşın.</p>
+                 <a href="https://www.instagram.com/stoid.co/" target="_blank" class="inline-block mt-10 bg-white text-black font-bold px-10 py-4 rounded-lg cta-button text-lg">
+                    Instagram'dan Ulaşın
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-zinc-900">
+        <div class="container mx-auto px-6 py-8">
+            <div class="text-center">
+                <a href="#" class="text-2xl font-black tracking-tighter">STOID.</a>
+                <div class="flex justify-center space-x-6 mt-6">
+                    <a href="#" class="text-zinc-500 hover:text-white transition-transform duration-300 hover:scale-110"><i data-lucide="twitter"></i></a>
+                    <a href="https://www.instagram.com/stoid.co/" target="_blank" class="text-zinc-500 hover:text-white transition-transform duration-300 hover:scale-110"><i data-lucide="instagram"></i></a>
+                    <a href="#" class="text-zinc-500 hover:text-white transition-transform duration-300 hover:scale-110"><i data-lucide="linkedin"></i></a>
+                </div>
+            </div>
+            <div class="text-center text-zinc-600 mt-8 pt-6 border-t border-zinc-900">
+                <p class="text-sm">&copy; 2025 STOID. Yapay Zeka Ajansı. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('#mobile-menu a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+            // Card Hover Glow Logic
+            document.querySelectorAll('.interactive-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            // Intersection Observer for animations
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        const statNumbers = entry.target.querySelectorAll('.stat-number');
+                        statNumbers.forEach(num => {
+                            const goal = parseInt(num.dataset.goal);
+                            const prefix = num.textContent.includes('+') ? '+' : (num.textContent.includes('-') ? '-' : '');
+                            const suffix = num.textContent.includes('%') ? '%' : '';
+                            
+                            let current = 0;
+                            const duration = 2000;
+                            const stepTime = 20;
+                            const steps = duration / stepTime;
+                            const increment = goal / steps;
+
+                            const interval = setInterval(() => {
+                                current += increment;
+                                if (current >= goal) {
+                                    clearInterval(interval);
+                                    current = goal;
+                                }
+                                num.textContent = `${prefix}${Math.ceil(current)}${suffix}`;
+                            }, stepTime);
+                        });
+
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // Service Nav Scrollspy
+            const serviceNavItems = document.querySelectorAll('.service-nav-item');
+            const serviceDetailCards = document.querySelectorAll('.service-detail-card');
+
+            const scrollSpyObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        serviceNavItems.forEach(item => {
+                            if (item.getAttribute('href') === `#${entry.target.id}`) {
+                                item.classList.add('active');
+                            } else {
+                                item.classList.remove('active');
+                            }
+                        });
+                    }
+                });
+            }, {
+                rootMargin: '-50% 0px -50% 0px'
+            });
+
+            serviceDetailCards.forEach(card => {
+                scrollSpyObserver.observe(card);
+            });
+
+            // FAQ Accordion
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            faqQuestions.forEach(question => {
+                question.addEventListener('click', () => {
+                    const answer = question.nextElementSibling;
+                    const icon = question.querySelector('svg');
+
+                    if (answer.style.maxHeight) {
+                        answer.style.maxHeight = null;
+                        if(icon) icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        answer.style.maxHeight = answer.scrollHeight + "px";
+                        if(icon) icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
